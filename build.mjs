@@ -73,41 +73,60 @@ for(const lang of ['en','vi']){
    const cards=lanes.map(([key,items,en,vi])=>{
      const branch=branches.find(b=>b[0]===key)
      const rows=items.map(([id,a,b,c,d])=>`<details id="p${id}"><summary><small>P${id}</small>${pick(a,b)}<span></span></summary><p>${pick(c,d)}</p></details>`).join('')
-     return `<section class="branch">${icon(key)}<h3>${pick(branch[1],branch[2])}</h3><p>${pick(en,vi)}</p><div class="questions">${rows}</div></section>`
+     return `<section class="branch" id="${key}">${icon(key)}<h3>${pick(branch[1],branch[2])}</h3><p>${pick(en,vi)}</p><div class="questions">${rows}</div></section>`
    }).join('')
+   // Coordinates follow the original five-box diagram. Keep all nine connections.
+   const box=(x,y,w,h,lines,stroke='#203f59',href='')=>{
+     const text=lines.map((line,i)=>`<text x="${x+w/2}" y="${y+h/2+5+(i-(lines.length-1)/2)*16}" font-weight="${i===0&&href?700:600}">${line}</text>`).join('')
+     const node=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="17" stroke="${stroke}" fill="#010203"/>${text}`
+     return href?`<a href="#${href}">${node}</a>`:node
+   }
    return `<figure class="eco" lang="${vn?'vi':'en'}">
-     <div class="root"><img src="/assets/tree.svg" width="38" height="42" alt="">${brand}</div>
-     <div class="branches" id="problems">${cards}</div>
-     <div class="join">${icon('down')}</div>
-     <strong class="next">${pick('Identify the capabilities humanity still needs','Xác định những năng lực nhân loại còn thiếu')}</strong>
-     <figcaption>${pick('Select a problem to explore it. The arrows show how the three branches work together.','Chọn từng vấn đề để đọc câu hỏi. Mũi tên hai chiều biểu thị sự phối hợp giữa các đơn vị.')}</figcaption>
+    <svg class="system-map" viewBox="0 -14 720 650" xmlns="http://www.w3.org/2000/svg" aria-label="${pick('G Reverse Aging ecosystem','Hệ sinh thái G Reverse Aging')}">
+     <defs><marker id="tip" markerWidth="9" markerHeight="9" refX="5" refY="4" orient="auto-start-reverse"><path d="M1 0.5 5 4 1 7.5" stroke="#bbb" fill="none"/></marker></defs>
+     <g fill="none" stroke="#bbb" stroke-width="1" marker-end="url(#tip)">
+      <path d="M313 55V69Q313 76 306 76H189Q182 76 182 83V385"/>
+      <path d="M360 55V90"/>
+      <path d="M407 55V69Q407 76 414 76H517Q524 76 524 83V198Q524 205 517 205H453Q446 205 446 212V239"/>
+      <g marker-start="url(#tip)">
+       <path d="M289 190V198Q289 205 282 205H259Q252 205 252 212V385"/>
+       <path d="M360 192V239"/>
+       <path d="M360 357V365Q360 372 353 372H329Q322 372 322 379V387"/>
+      </g>
+      <path d="M432 184V219Q432 226 439 226H546Q553 226 553 233V515Q553 522 546 522H401Q394 522 394 529V537"/>
+      <path d="M446 350V494Q446 501 439 501H330Q323 501 323 508V535"/>
+      <path d="M252 479V535"/>
+     </g>
+     <g text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#eee">
+      ${box(266,-9,188,64,[brand],'#45494e')}
+      ${box(217,98,286,86,pick(['Research institute','Epigenetic clocks and integrated','measurement systems'],['Viện nghiên cứu','Đồng hồ biểu sinh và hệ thống','đo lường tích hợp']),undefined,'research')}
+      ${box(274,248,258,102,pick(['Technology company','Companies developing','measurement tools and experimental','rejuvenation technologies'],['Công ty công nghệ','Doanh nghiệp đo lường và','công nghệ trẻ hóa thực','nghiệm']),undefined,'tech')}
+      ${box(112,393,280,86,pick(['Investment fund','Specialist funds and individual','major donors'],['Quỹ đầu tư','Quỹ chuyên ngành và cá nhân','có năng lực tài trợ lớn']),undefined,'fund')}
+      ${box(181,543,285,70,pick(['Identify the capabilities','humanity still needs'],['Xác định những năng lực nhân','loại còn thiếu']),'#22583f')}
+     </g>
+    </svg>
+    <figcaption>${pick('Select a branch to see its open problems.','Chọn một đơn vị để xem các vấn đề cần giải quyết.')}</figcaption>
+    <div class="branches" id="problems">${cards}</div>
    </figure>`
  }
  const ecoStyle=`<style>
  .eco{margin:0 auto;width:100%;text-align:center;line-height:1.55;font-size:16px}
- .eco .root{margin-top:32px}
- .eco .branches{gap:36px;grid-template-columns:repeat(3,minmax(0,1fr))}
- .eco .branch{display:block;padding:24px 17px;min-width:0}
+ .eco .system-map{display:block;background:black;width:min(100%,720px);height:auto;margin:30px auto 0}
+ .system-map a{text-decoration:none}
+ .system-map a:is(:focus,:hover) rect{stroke:#90dcff;stroke-width:2}
+ .eco .branches{padding:24px 0;gap:22px}
+ .eco .branches:before,.eco .branches:after,.eco .branch:before,.eco .branch:after{display:none}
+ .eco .branch{display:block;padding:24px 17px;min-width:0;scroll-margin-top:24px}
  .eco .branch h3{font-size:26px;margin:14px 0}
  .eco .branch p{font-size:15px;margin:0}
  .eco .questions{margin-top:20px;text-align:left}
  .eco summary{font-size:15px;gap:10px;padding:12px 0}
  .eco details p{padding:0 2px 16px;line-height:1.6}
- .eco .next{display:block;max-width:460px;margin:6px auto 0;padding:18px;border:1px solid #377b75;border-radius:16px;color:#adf6e0;background:#07232d;font-weight:550}
- .eco figcaption{color:var(--body);font-size:14px;margin-top:20px}
- .eco .branch:first-child:after,.eco .branch:last-child:after{position:absolute;content:"↔";top:78px;color:var(--blue);font-size:24px;width:36px;line-height:36px}
- .eco .branch:first-child:after{left:100%}.eco .branch:last-child:after{right:100%}
- .eco .branches:before,.eco .branches:after{left:calc((100% - 72px)/6);right:calc((100% - 72px)/6)}
+ .eco figcaption{color:var(--body);font-size:14px;margin-top:16px}
  .post .eco{width:min(92vw,1150px);position:relative;left:50%;transform:translateX(-50%);margin:0 0 38px}
- .post .eco .logo,.post .eco img{display:inline-block}
- @media(max-width:960px){
- .eco .branches{grid-template-columns:1fr;padding:36px 0}
- .eco .branch{background:#071934}
- .eco .branches:before{left:50%;width:1px;top:0;height:100%;border:0;background:#5198c6}
- .eco .branches:after,.eco .branch:nth-child(2):before,.eco .branch:nth-child(2):after{display:none}
- .eco .branch:first-child:after,.eco .branch:last-child:after{content:"↕";left:calc(50% - 18px);background:var(--night)}
- .eco .branch:first-child:after{top:calc(100% + 1px)}.eco .branch:last-child:after{top:-37px}
- }</style>`
+ @media(max-width:960px){.eco .branches{grid-template-columns:1fr}}
+ @media(max-width:560px){.eco{overflow:clip}.eco .system-map{width:100%;transform:scale(1.25);margin:16% auto}}
+ </style>`
  const motes=[['cell','01','Cell','Tế bào'],['dna','05','DNA','DNA'],['mito','09','Mitochondrion','Ty thể']].map(([cl,id,a,b])=>`<a class="float ${cl}" href="#p${id}" aria-label="${t(a,b)} · P${id}"><span>${t(a,b)} · P${id} ↓</span></a>`).join('')
  await render('',brand,`<section class="hero">
  ${scene}${motes}
