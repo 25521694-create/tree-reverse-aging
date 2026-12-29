@@ -55,9 +55,54 @@ for(const lang of ['en','vi']){
  }
  const controls=`<button id="motion" type="button" hidden data-on="${t('Pause motion','Tạm dừng chuyển động')}" data-off="${t('Play motion','Bật chuyển động')}">${icon('pause')}${icon('play')}</button>`
  const scene=`<div class="land"><img src="/assets/tree.webp" fetchpriority="high" alt="${t('A luminous tree with a DNA helix for a trunk above a mountain lake','Cây ánh sáng có thân xoắn DNA bên hồ trên núi')}"></div><canvas aria-hidden="true"></canvas>`
- // Keep existing deep links stable and number only visible problems.
- let displayNumber=0
- const problems=groups.map(([en,vn,questions],i)=>`<section class="group"><h3><span>${'ABCD'[i]}</span>${t(en,vn)}</h3>${questions.map(([id,a,b,c,d])=>`<details id="p${id}"><summary><small>P${String(++displayNumber).padStart(2,'0')}</small>${t(a,b)}<span></span></summary><p>${t(c,d)}</p></details>`).join('')}</section>`).join('')
+ // Keep the public problem codes identical to their stable deep links.
+ const introSlug='2026-12-29-he-sinh-thai-g-reverse-aging'
+ const intro=posts.find(p=>p.slug===introSlug)
+ const lanes=[
+   ['research',groups[0][2].concat(groups[1][2]),'Develop theories of aging reversal and design ways to measure it.','Xây dựng lý thuyết đảo ngược lão hóa và thiết kế hệ thống đo lường.'],
+   ['tech',groups[2][2],'Develop technologies based on those theories and test them using the measurement system.','Phát triển công nghệ đảo ngược lão hóa dựa trên lý thuyết và kiểm nghiệm bằng hệ thống đo lường.'],
+   ['fund',groups[3][2],'Coordinate and allocate resources across the ecosystem.','Điều phối và phân bổ nguồn lực cho toàn bộ hệ sinh thái.']
+ ]
+ const diagram=vn=>{
+   const pick=(en,vi)=>vn?vi:en
+   const cards=lanes.map(([key,items,en,vi])=>{
+     const branch=branches.find(b=>b[0]===key)
+     const rows=items.map(([id,a,b,c,d])=>`<details id="p${id}"><summary><small>P${id}</small>${pick(a,b)}<span></span></summary><p>${pick(c,d)}</p></details>`).join('')
+     return `<section class="branch">${icon(key)}<h3>${pick(branch[1],branch[2])}</h3><p>${pick(en,vi)}</p><div class="questions">${rows}</div></section>`
+   }).join('')
+   return `<figure class="eco" lang="${vn?'vi':'en'}">
+     <div class="root"><img src="/assets/tree.svg" width="38" height="42" alt="">${brand}</div>
+     <div class="branches" id="problems">${cards}</div>
+     <div class="join">${icon('down')}</div>
+     <strong class="next">${pick('Identify the capabilities humanity still needs','Xác định những năng lực nhân loại còn thiếu')}</strong>
+     <figcaption>${pick('Select a problem to explore it. The arrows show how the three branches work together.','Chọn từng vấn đề để đọc câu hỏi. Mũi tên hai chiều biểu thị sự phối hợp giữa các đơn vị.')}</figcaption>
+   </figure>`
+ }
+ const ecoStyle=`<style>
+ .eco{margin:0 auto;width:100%;text-align:center;line-height:1.55;font-size:16px}
+ .eco .root{margin-top:32px}
+ .eco .branches{gap:36px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .eco .branch{display:block;padding:24px 17px;min-width:0}
+ .eco .branch h3{font-size:26px;margin:14px 0}
+ .eco .branch p{font-size:15px;margin:0}
+ .eco .questions{margin-top:20px;text-align:left}
+ .eco summary{font-size:15px;gap:10px;padding:12px 0}
+ .eco details p{padding:0 2px 16px;line-height:1.6}
+ .eco .next{display:block;max-width:460px;margin:6px auto 0;padding:18px;border:1px solid #377b75;border-radius:16px;color:#adf6e0;background:#07232d;font-weight:550}
+ .eco figcaption{color:var(--body);font-size:14px;margin-top:20px}
+ .eco .branch:first-child:after,.eco .branch:last-child:after{position:absolute;content:"↔";top:78px;color:var(--blue);font-size:24px;width:36px;line-height:36px}
+ .eco .branch:first-child:after{left:100%}.eco .branch:last-child:after{right:100%}
+ .eco .branches:before,.eco .branches:after{left:calc((100% - 72px)/6);right:calc((100% - 72px)/6)}
+ .post .eco{width:min(92vw,1150px);position:relative;left:50%;transform:translateX(-50%);margin:0 0 38px}
+ .post .eco .logo,.post .eco img{display:inline-block}
+ @media(max-width:960px){
+ .eco .branches{grid-template-columns:1fr;padding:36px 0}
+ .eco .branch{background:#071934}
+ .eco .branches:before{left:50%;width:1px;top:0;height:100%;border:0;background:#5198c6}
+ .eco .branches:after,.eco .branch:nth-child(2):before,.eco .branch:nth-child(2):after{display:none}
+ .eco .branch:first-child:after,.eco .branch:last-child:after{content:"↕";left:calc(50% - 18px);background:var(--night)}
+ .eco .branch:first-child:after{top:calc(100% + 1px)}.eco .branch:last-child:after{top:-37px}
+ }</style>`
  const motes=[['cell','01','Cell','Tế bào'],['dna','05','DNA','DNA'],['mito','09','Mitochondrion','Ty thể']].map(([cl,id,a,b])=>`<a class="float ${cl}" href="#p${id}" aria-label="${t(a,b)} · P${id}"><span>${t(a,b)} · P${id} ↓</span></a>`).join('')
  await render('',brand,`<section class="hero">
  ${scene}${motes}
@@ -69,20 +114,16 @@ for(const lang of ['en','vi']){
  </div></div>
  <a class="scroll" aria-label="${t('Scroll to roadmap','Đến lộ trình')}" href="#roadmap">${star}</a>${controls}</section>
  <section id="roadmap" class="wrap center"><div class="label">${t('Organization','Tổ chức')}</div>
- <h2>${t('Our roadmap','Lộ trình của chúng tôi')}</h2>
- <p>${t('G stands for Genius. We envision three branches of G Reverse Aging working on the same set of problems.','G là viết tắt của Genius. G Reverse Aging dự kiến gồm ba đơn vị cùng giải quyết những vấn đề dưới đây.')}</p>
- <div class="root"><img src="/assets/tree.svg" width="38" height="42" alt="">${brand}</div>
- <div class="branches">${branches.map(([id,a,b,c,d])=>`<div class="branch">${icon(id)}<h3>${t(a,b)}</h3><p>${t(c,d)}</p></div>`).join('')}</div>
- <div class="join">${icon('down')}</div>
- <h2 id="problems">${t('14 open problems','14 vấn đề mở')}</h2>
- <p>${t('This map can change as new evidence comes in. Select a problem to read the question behind it.','Bản đồ có thể thay đổi khi xuất hiện bằng chứng mới. Chọn một vấn đề để đọc câu hỏi chi tiết.')}</p>
- <div class="groups">${problems}</div>
+ <h2>${t('Three branches, 14 open problems','Ba đơn vị, 14 vấn đề mở')}</h2>
+ <p>${t('G stands for Genius. This is how we envision research, technology and investment working together.','G là viết tắt của Genius. Sơ đồ này mô tả cách ba đơn vị dự kiến phối hợp trong G Reverse Aging.')}</p>
+ ${ecoStyle}${diagram(vi)}
+ ${intro?`<a class="link" href="${root}blog/${intro.slug}/">${t('Read the first post in Vietnamese','Đọc bài giới thiệu hệ sinh thái')} ${icon('arrow')}</a>`:''}
  </section>`,'home')
  const inner=(eyebrow,heading,body)=>`<section class="hero">${scene}<div class="wrap"><div class="intro"><div class="eyebrow">${star}${eyebrow}</div><h1>${heading}</h1>${body}</div></div>${controls}</section>`
  await render('contact/',nav['contact/'],inner(nav['contact/'],t('Get in <em>touch</em>','<em>Liên hệ</em>'),`<p>${t('Have a question, a paper to share, or a different way to map these problems? Write to me.','Bạn muốn gửi một câu hỏi, chia sẻ nghiên cứu hay đề xuất cách khác để nhóm các vấn đề? Hãy viết cho mình.')}</p>
  <div class="email"><a href="mailto:${mail}">${icon('mail')} ${mail}</a><button type="button" id="copy" hidden aria-label="${t('Copy email','Sao chép email')}">${icon('copy')}</button></div><small role="status"></small>`))
  const list=posts.length?`<div class="listing">${posts.map(a=>`<a href="${root}blog/${a.slug}/"><span><small>${a.date}</small>${a.title}</span>${icon('arrow')}</a>`).join('')}</div>`:`<div class="empty">${icon('book')} ${t('No posts yet.','Chưa có bài viết.')}</div><a class="link" href="${root}#roadmap">${t('Explore the roadmap','Xem lộ trình')} ${icon('arrow')}</a>`
  await render('blog/',blog,inner('Blog','Aging Reversal,<br><em>Share Genius</em>',list))
- for(const post of posts)await render('blog/'+post.slug+'/',post.title,`<article><a href="${root}blog/">← Blog</a><h1>${post.title}</h1><small>${post.date}</small><div>${post.content}</div></article>`,'post')
+ for(const post of posts)await render('blog/'+post.slug+'/',post.title,`<article><a href="${root}blog/">← Blog</a><h1>${post.title}</h1><small>${post.date}</small><div>${post.slug===introSlug?post.content.replace('<p><a href="/vi/#roadmap">Xem sơ đồ G Reverse Aging</a></p>',ecoStyle+diagram(true)):post.content}</div></article>`,'post')
 }
 console.log('Built bilingual site with',posts.length,'posts')
