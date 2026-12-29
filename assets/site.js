@@ -51,7 +51,10 @@ function landscape(img){
     surface.width=Math.round(w*scale)
     surface.height=Math.round(h*scale)
   }
-  const point=(x,y)=>[(x-left)/width,(y-img.parentElement.offsetTop-top)/height]
+  const point=(clientX,clientY)=>{
+    const rect=img.getBoundingClientRect()
+    return [(clientX-rect.left-left)/width,(clientY-rect.top-top)/height]
+  }
   function init(){
     if(!img.naturalWidth||!img.clientWidth)return
     fit()
@@ -199,7 +202,7 @@ if(motion){
   g.fill()
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let paused=reduced.matches
-  try{paused=paused||localStorage.getItem('motionPaused')==='true'}catch{}
+  try{paused=JSON.parse(localStorage.getItem('motionPaused'))??paused}catch{}
   const fit=()=>{
     w=canvas.clientWidth
     h=canvas.clientHeight
@@ -225,7 +228,7 @@ if(motion){
     if(paused||e.target.closest('a,button,input,summary')||window.getSelection()?.type==='Range')return
     const box=hero.getBoundingClientRect()
     const cx=e.clientX-box.left,cy=e.clientY-box.top
-    const [u,v]=scene.point(cx,cy)
+    const [u,v]=scene.point(e.clientX,e.clientY)
     if(v>=shore){
       waves.push({u,v,cx,cy,start:time})
       waves=waves.slice(-4)
