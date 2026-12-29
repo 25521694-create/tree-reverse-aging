@@ -1,7 +1,9 @@
 import fs from 'node:fs/promises'
 import {groups,branches} from './map.mjs'
 import {articles} from './articles.mjs'
-const posts=await articles()
+// Pair translations by filename so switching languages preserves the article URL.
+const originals=await articles()
+const english=new Map((await articles('posts/en')).map(post=>[post.slug,post]))
 await fs.rm('dist',{force:true,recursive:true})
 await fs.cp('assets','dist/assets',{recursive:true})
 for(const family of ['newsreader','dm-sans']){
@@ -35,6 +37,9 @@ const logo=`<img src="/assets/tree.svg" width="44" height="48" alt="">${brand}`
 const star='<svg class="star" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" d="M14 0Q15 13 28 14Q15 15 14 28Q13 15 0 14Q13 13 14 0"/></svg>'
 for(const lang of ['en','vi']){
  const vi=lang==='vi'?1:0, t=(a,b)=>vi?b:a, root=t('/','/vi/')
+ const posts=vi?originals:originals.map(post=>english.get(post.slug)??{
+   ...post,title:post.title+' (Vietnamese)',content:'<div lang="vi">'+post.content+'</div>'
+ })
  const nav={'':t('Home','Trang chủ'),'blog/':'Blog','contact/':t('Contact','Liên hệ')}
  const render=async (path,title,content,kind='inner')=>{
    const link=root+path, other=t('/vi/','/')+path
@@ -117,13 +122,18 @@ for(const lang of ['en','vi']){
  <h2>${t('Three branches, 14 open problems','Ba đơn vị, 14 vấn đề mở')}</h2>
  <p>${t('G stands for Genius. This is how we envision research, technology and investment working together.','G là viết tắt của Genius. Sơ đồ này mô tả cách ba đơn vị dự kiến phối hợp trong G Reverse Aging.')}</p>
  ${ecoStyle}${diagram(vi)}
- ${intro?`<a class="link" href="${root}blog/${intro.slug}/">${t('Read the first post in Vietnamese','Đọc bài giới thiệu hệ sinh thái')} ${icon('arrow')}</a>`:''}
+ ${intro?`<a class="link" href="${root}blog/${intro.slug}/">${t('Read about the G Reverse Aging ecosystem','Đọc bài giới thiệu hệ sinh thái')} ${icon('arrow')}</a>`:''}
  </section>`,'home')
  const inner=(eyebrow,heading,body)=>`<section class="hero">${scene}<div class="wrap"><div class="intro"><div class="eyebrow">${star}${eyebrow}</div><h1>${heading}</h1>${body}</div></div>${controls}</section>`
  await render('contact/',nav['contact/'],inner(nav['contact/'],t('Get in <em>touch</em>','<em>Liên hệ</em>'),`<p>${t('Have a question, a paper to share, or a different way to map these problems? Write to me.','Bạn muốn gửi một câu hỏi, chia sẻ nghiên cứu hay đề xuất cách khác để nhóm các vấn đề? Hãy viết cho mình.')}</p>
  <div class="email"><a href="mailto:${mail}">${icon('mail')} ${mail}</a><button type="button" id="copy" hidden aria-label="${t('Copy email','Sao chép email')}">${icon('copy')}</button></div><small role="status"></small>`))
  const list=posts.length?`<div class="listing">${posts.map(a=>`<a href="${root}blog/${a.slug}/"><span><small>${a.date}</small>${a.title}</span>${icon('arrow')}</a>`).join('')}</div>`:`<div class="empty">${icon('book')} ${t('No posts yet.','Chưa có bài viết.')}</div><a class="link" href="${root}#roadmap">${t('Explore the roadmap','Xem lộ trình')} ${icon('arrow')}</a>`
  await render('blog/',blog,inner('Blog','Aging Reversal,<br><em>Share Genius</em>',list))
- for(const post of posts)await render('blog/'+post.slug+'/',post.title,`<article><a href="${root}blog/">← Blog</a><h1>${post.title}</h1><small>${post.date}</small><div>${post.slug===introSlug?post.content.replace('<p><a href="/vi/#roadmap">Xem sơ đồ G Reverse Aging</a></p>',ecoStyle+diagram(true)):post.content}</div></article>`,'post')
+ for(const post of posts){
+   const content=post.slug===introSlug
+     ?post.content.replace(/<p><a href="\/(?:vi\/)?#roadmap">[^<]+<\/a><\/p>/,()=>ecoStyle+diagram(vi))
+     :post.content
+   await render('blog/'+post.slug+'/',post.title,`<article><a href="${root}blog/">← Blog</a><h1>${post.title}</h1><small>${post.date}</small><div>${content}</div></article>`,'post')
+ }
 }
-console.log('Built bilingual site with',posts.length,'posts')
+console.log('Built bilingual site with',originals.length,'posts')
